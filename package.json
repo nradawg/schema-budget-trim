@@ -1,0 +1,22 @@
+{
+  "name": "schema-budget-trim",
+  "version": "0.1.0",
+  "description": "Shrink the schema shown to the model to a token budget while keeping the enforced contract intact: descriptions are classified by whether losing them can change the value the model produces, and a projection weaker than the enforced schema is refused.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "README.md", "LICENSE"],
+  "scripts": { "build": "tsc", "prepack": "npm run build", "test": "vitest run" },
+  "keywords": ["json-schema", "llm", "tokens", "tool-use", "prompt", "agents"],
+  "author": "Nick Raddon",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/nradawg/schema-budget-trim.git" },
+  "engines": { "node": ">=18" },
+  "devDependencies": { "@types/node": "^26.1.2", "typescript": "^5.5.0", "vitest": "^2.0.0" }
+}
