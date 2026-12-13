@@ -96,3 +96,6 @@ export type {
   ViolationKind,
   ViolationSeverity,
 } from './types.js';
+
+export { locateToolSchema, trimTool, trimTools } from './tools.js';
+export type { LocatedToolSchema, ToolShape, ToolTrimOptions, TrimmedTool, TrimmedToolSet } from './tools.js';
