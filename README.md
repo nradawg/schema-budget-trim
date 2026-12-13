@@ -103,6 +103,27 @@ Comparison is by **instance path**, meaning the path a value takes rather than t
 
 Violations come in two severities. `weaker` means the projection promises less than the validator enforces, and that is fatal. `divergent` means the projection says something the enforced schema does not say, such as an invented property or a `multipleOf` nobody checks. That is a real problem and a loud one, so it is reported without failing the check.
 
+## Provider tool definitions
+
+Nobody holds a bare JSON Schema. `trimTool` and `trimTools` take the tool definitions you already send and return the same shape with only the parameter schema replaced:
+
+```ts
+import { trimTools } from 'schema-budget-trim';
+
+const { tools, trimmed, passedThrough, tokens } = trimTools(myTools, {
+  budget: 400,                  // per schema, not per tool and not for the list
+  counter: providerTokenizer,
+});
+
+client.messages.create({ tools, ... });   // validate arguments against myTools, not tools
+```
+
+Recognised shapes: Anthropic (`input_schema`), OpenAI Chat Completions (`function.parameters`), OpenAI Responses (`type: "function"` with top level `parameters`), and MCP `tools/list` entries (`inputSchema`). `trimTools` also accepts the MCP result object `{ tools: [...] }`. Entries with no parameter schema, such as provider hosted tools, are returned untouched and listed in `passedThrough`. The tool name, the tool level description and every other field are never changed, and the input is never modified. A failure is rethrown with the tool name in front and the original error code.
+
+Options can be a function of the located tool when tools need different budgets or `dropOptionalProperties`: `trimTools(tools, (t) => ({ budget: t.name === 'search' ? 800 : 300, counter }))`.
+
+The returned tool holds the projection as an object, because that is what provider SDKs take. The SDK serialises it compactly, which is not longer in characters than the rendering that was measured. How a provider lays tool definitions out internally is outside what this library can see.
+
 ## The counter is required, and that is deliberate
 
 There is no default. `estimateSchemaTokens` is exported and `trimSchema` refuses it by identity. It divides character length by a constant, which is roughly right for ASCII JSON and wrong in the direction that matters for enums of non-ASCII values and long identifiers. A budget enforced with a guess is not a budget.
